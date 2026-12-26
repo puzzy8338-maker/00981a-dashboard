@@ -1,10 +1,10 @@
 {
-  "checked_at": "2026-12-27T00:08:49+08:00",
+  "checked_at": "2026-12-27T00:37:27+08:00",
   "listing_ok": true,
-  "listing_method": "initial_connected_drive_backup",
+  "listing_method": "public_folder",
   "manifest_count": 295,
-  "new_files": 295,
-  "downloaded": 295,
+  "new_files": 0,
+  "downloaded": 0,
   "failed": [],
   "issues": []
 }
