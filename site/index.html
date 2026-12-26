@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>00981A 持股追蹤與進階分析</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<script defer src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<header class="header"><div class="shell mast"><div><div class="eyebrow">主動式 ETF · 持股追蹤</div><h1>00981A 主動統一台股增長</h1></div><div class="update"><span id="latest">讀取資料中…</span><small id="lastCheck"></small></div></div></header>
+<main class="shell">
+<div id="error" class="notice warn" hidden role="alert"></div>
+<div class="cards" id="cards" aria-label="最新基金指標"></div>
+<nav class="nav" aria-label="分析分頁">
+<button data-page="compare" class="selected" aria-selected="true">每日持股比較</button>
+<button data-page="analysis" aria-selected="false">進階數據分析</button>
+<button data-page="status" aria-selected="false">資料狀態</button>
+</nav>
+<section id="compare" class="page">
+  <section class="panel controls"><div><h2>持股異動比較</h2><p class="muted">選擇任意兩個有公告資料的日期。</p></div>
+    <div class="actions"><label>比較日<select id="oldDate"></select></label><label>目標日<select id="newDate"></select></label><button id="exportCompare" class="primary">下載比較 Excel</button></div></section>
+  <div class="columns"><section class="panel"><h2>ETF 摘要</h2><div class="tablewrap" id="summaryTable"></div></section><section class="panel"><h2>期貨部位比較</h2><p class="muted">同一期貨代號合計契約月份，避免換月重複計算。</p><div class="tablewrap" id="futureTable"></div></section></div>
+  <section class="panel"><div class="sectionhead"><div><h2>股票持股變化</h2><p class="muted">差額金額＝股數變化 × 目標日收盤價（估算，非實際交易金額）</p></div><input id="stockSearch" type="search" placeholder="搜尋股票代號或名稱" aria-label="搜尋股票"></div>
+  <div class="segment" id="compareTabs"><button data-filter="all" class="selected">全部</button><button data-filter="buy">增加持股</button><button data-filter="sell">減少持股</button><button data-filter="same">無變化</button></div>
+  <div class="note" id="comparisonNote"></div><div class="tablewrap tall" id="stockTable"></div></section>
+</section>
+<section id="analysis" class="page" hidden>
+  <section class="panel controls"><div><h2>歷史趨勢</h2><p class="muted">圖表可縮放、拖曳、懸停查看精確數值及點擊圖例切換曲線。</p></div><div class="actions">
+  <label>開始日期<select id="fromDate"></select></label><label>結束日期<select id="toDate"></select></label><div class="segment compact" id="ranges"><button data-range="30">30 日</button><button data-range="90">90 日</button><button data-range="180">180 日</button><button data-range="all">全部</button></div><button class="primary" id="exportRange">下載區間 Excel</button></div></section>
+  <section class="panel"><h2>淨值、市價與調整後現金權重</h2><div class="chart" id="navChart"></div><p class="muted">調整後現金權重＝（現金金額－期貨名目本金）÷ 淨資產 × 100%；可為負值。</p></section>
+  <div class="columns"><section class="panel"><h2>流通在外單位數變化</h2><div class="chart small" id="unitsChart"></div></section><section class="panel"><h2>台指期貨口數</h2><div class="chart small" id="txChart"></div></section></div>
+  <section class="panel"><div class="sectionhead"><div><h2>持股權重走勢</h2><p class="muted">依期末權重排序，預設前 10 檔，歷史其他持股可自行勾選。</p></div><label class="inline"><input id="minShares" type="checkbox" checked> 僅股數 &gt; 10,000</label></div>
+    <div class="actions left"><button id="top10">期末前 10</button><button id="allStocks">全選</button><button id="clearStocks">全不選</button><input id="weightSearch" type="search" placeholder="搜尋股票" aria-label="搜尋權重股票"></div>
+    <div id="stockChecks" class="checks"></div><div class="chart" id="weightsChart"></div></section>
+  <section class="panel"><div class="sectionhead"><div><h2>個股股數與收盤價</h2><p class="muted">左軸：ETF 持有股數；右軸：未還原收盤價（元）。缺少收盤價時留空。</p></div><label>選擇股票<select id="individual"></select></label></div><div id="individualNote" class="note"></div><div class="chart" id="individualChart"></div></section>
+  <section class="panel"><h2>歷史指標明細</h2><div class="tablewrap tall" id="historyTable"></div></section>
+</section>
+<section id="status" class="page" hidden><section class="panel"><h2>資料備份與更新狀況</h2><div id="statusContent"></div><p class="muted">每週一至週五 16:50（台灣時間）排程。非交易日或尚未公告時不會製造假資料；若有延遲，下次執行會再比對。</p><p><a href="https://drive.google.com/drive/folders/1mK6gf2kYPA2Mkh-JqG5J197nJQ8KONOd?usp=sharing" target="_blank" rel="noopener">原始 Google Drive 共享資料夾 ↗</a></p></section></section>
+<footer>資料來源：投資組合公告、FinMind、TWSE／TPEX、Yahoo Finance。資料僅供研究，非即時行情。</footer>
+</main>
+</body></html>
