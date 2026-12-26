@@ -1,0 +1,100 @@
+name: Update 00981A dashboard
+'on':
+  schedule:
+    - cron: '50 8 * * 1-5' # Taiwan 16:50, Monday-Friday
+  workflow_dispatch:
+    inputs:
+      refresh_recent:
+        description: Re-download portfolio originals from the last 7 days
+        type: boolean
+        default: false
+      price_backfill:
+        description: Use a larger price-repair budget
+        type: boolean
+        default: true
+  push:
+    branches: [main]
+    paths:
+      - 'site/**'
+      - 'scripts/**'
+      - 'requirements.txt'
+      - '.github/workflows/update.yml'
+concurrency:
+  group: etf-00981a-pages
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: write
+      pages: read
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Restore historical seed and import price cache if present
+        run: python scripts/bootstrap.py
+      - name: Verify parser
+        run: python -m unittest discover -s tests -v
+      - name: Sync Drive originals (keep existing backups on error)
+        if: github.event_name != 'push'
+        id: sync
+        continue-on-error: true
+        env:
+          GOOGLE_DRIVE_API_KEY: ${{ secrets.GOOGLE_DRIVE_API_KEY }}
+          REFRESH: ${{ inputs.refresh_recent }}
+        run: |
+          args=()
+          if [ "$REFRESH" = "true" ]; then args+=(--refresh-recent); fi
+          python scripts/sync_drive.py "${args[@]}"
+      - name: Index workbooks
+        run: python scripts/build.py --index-only
+      - name: Update cached closing prices
+        if: github.event_name != 'push'
+        id: prices
+        continue-on-error: true
+        env:
+          FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
+          BACKFILL: ${{ inputs.price_backfill }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$BACKFILL" = "true" ] || [ "$EVENT" = "push" ]; then
+            python scripts/prices.py --max-requests 240 --seconds 650
+          else
+            python scripts/prices.py --max-requests 90 --seconds 300
+          fi
+      - name: Build static dashboard
+        run: python scripts/build.py
+      - name: Commit verified backup and website data
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A archive data site/data
+          if ! git diff --cached --quiet; then
+            git commit -m "Update 00981A archive and dashboard"
+            git push origin HEAD
+          fi
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+      - name: Report partial update
+        if: steps.sync.outcome == 'failure' || steps.prices.outcome == 'failure'
+        run: echo "::warning::A source update failed; last valid backup retained. Check dashboard data status and logs."
+  deploy:
+    needs: update
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
