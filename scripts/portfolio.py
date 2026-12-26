@@ -72,11 +72,13 @@ def parse(path: Path):
     if not rows:
         raise ValueError("empty sheet")
     summary = dict(nav=None, units=None, net_assets=None, cash_amount=None, reported_cash_weight=None,
-                   futures_amount=None, futures_weight=None, cash_weight=None, cash_method=None,
+                   futures_amount=None, futures_weight=None, stock_amount=None, stock_weight=None,
+                   cash_weight=None, cash_method=None,
                    futures_lots=None, tx_lots=None)
     holding_header = None
     futures_header = None
     date_confirmed = False
+    summary_cols = None
     for i,row in enumerate(rows):
         vs = [text(c.value) for c in row]
         for s in vs:
@@ -96,6 +98,19 @@ def parse(path: Path):
         fut_cols=[locate(k) for k in ({"期貨代號"},{"期貨名稱"},{"持股權重","權重","持有權重"},{"口數"},{"契約年月"})]
         if all(fut_cols[j] is not None for j in (0,1,3)):
             futures_header=(i,fut_cols)
+        # The aggregate stock allocation is the original XLSX summary's
+        # 股票 row under 項目 / 金額 / 權重, not the sum of individual weights.
+        item_col=locate({"項目"})
+        amount_col=locate({"金額"})
+        weight_col=locate({"權重","比重"})
+        if item_col is not None and amount_col is not None:
+            summary_cols=(item_col,amount_col,weight_col)
+        if summary_cols is not None and holding_header is None:
+            item_col,amount_col,weight_col=summary_cols
+            if max(item_col,amount_col)<len(row) and vs[item_col]=="股票" and number(row[amount_col].value) is not None:
+                summary["stock_amount"]=number(row[amount_col].value)
+                if weight_col is not None and weight_col<len(row):
+                    summary["stock_weight"]=pct(row[weight_col])
         # Summary labels appear in the first column (or in a merged row); only
         # read amounts directly to the right, never another unrelated row.
         for j,s in enumerate(vs):

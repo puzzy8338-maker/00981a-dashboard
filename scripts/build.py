@@ -5,6 +5,7 @@ from collections import defaultdict
 from common import ARCHIVE, DATA, SITE, now, read_json, write_json
 from portfolio import parse
 from prices import required_pairs,missing
+from index_prices import missing_dates
 def build(index_only=False):
     grouped=defaultdict(list); rejected=[]
     for f in sorted(ARCHIVE.glob("*.xlsx")):
@@ -30,6 +31,10 @@ def build(index_only=False):
     total=sum(map(len,req.values()))
     miss=sum(map(len,missing_map.values()))
     price_status=read_json(DATA/"price_status.json",{})
+    index_prices=read_json(DATA/"index_prices.json",{})
+    index_status=read_json(DATA/"index_status.json",{})
+    announcement_dates={d["date"] for d in days}
+    index_missing=missing_dates(announcement_dates,index_prices)
     status=read_json(DATA/"sync_status.json",{})
     expected={f.get("archive_name",f["name"]) for f in read_json(DATA/"drive_manifest.json",[])}
     archived={f.name for f in ARCHIVE.glob("*.xlsx")}
@@ -40,9 +45,13 @@ def build(index_only=False):
               "rejected":rejected,"duplicates":duplicates,"sync":status,
               "price_coverage":{"required":total,"missing":miss,"checked_at":price_status.get("checked_at"),
                                 "latest_quote_date":max((d for cp in prices.values() for d in cp),default=None)},
+              "index_coverage":{"required":len(announcement_dates),"missing":len(index_missing),
+                                "checked_at":index_status.get("checked_at"),
+                                "latest_quote_date":max(set(index_prices)&announcement_dates,default=None)},
+              "stock_weight_coverage":{"required":len(days),"missing":sum(d["summary"]["stock_weight"] is None for d in days)},
               "cache_import":read_json(DATA/"cache_import.json",{})}
-    write_json(SITE/"dashboard.json",{"schema":1,"meta":metadata,"days":days,"prices":prices},compact=True)
-    print(f"Built {len(days)} dates from {len(archived)} originals, {len(rejected)} rejected, {total-miss}/{total} close quotes.")
+    write_json(SITE/"dashboard.json",{"schema":1,"meta":metadata,"days":days,"prices":prices,"index_prices":index_prices},compact=True)
+    print(f"Built {len(days)} dates from {len(archived)} originals, {len(rejected)} rejected, {total-miss}/{total} close quotes; TAIEX {len(announcement_dates)-len(index_missing)}/{len(announcement_dates)}; stock weight {len(days)-metadata['stock_weight_coverage']['missing']}/{len(days)}.")
 if __name__=="__main__":
     p=argparse.ArgumentParser()
     p.add_argument("--index-only",action="store_true")

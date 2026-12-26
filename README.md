@@ -46,6 +46,10 @@ Repo → Settings → Secrets and variables → Actions → New repository secre
 
 ## 網頁功能
 
+- 「淨值、市價與調整後現金權重」整合股票權重走勢及流通在外單位數變化長條圖，單一 Plotly 圖表共用日期軸。
+- 台指期貨口數與加權股價指數（TAIEX 現貨收盤點數）雙 Y 軸；TWSE 月歷史資料為主，FinMind / Yahoo ^TWII 為備援；獨立增量快取，缺值不插補。
+- 股票權重直接取原始 Excel 摘要中「股票」列的權重（不是加總個股），摘要、區間表格及 Excel 皆保留。
+
 - **每日比較**：任意兩公告日、ETF 摘要、股票股數／權重變化、收盤價、估算差額金額；增加／減少／無變化分頁；期貨換月同代號合計。
 - **進階數據**：淨值與現金權重雙軸、流通在外單位數變化、台指期貨總口數、各股持股比重及股數與收盤價雙軸。可選日期、股票、互動縮放、顯示／隱藏曲線。保留原 Colab 權重圖的股數 >10,000 篩選，可取消。
 - **Excel**：可匯出任意比較日組合的三張表（股數比較、ETF 摘要、期貨比較）及歷史區間資料（每日指標、持股明細、期貨明細）；圖表改在網頁互動顯示，不把靜態 PNG 嵌入 Excel。
@@ -65,6 +69,7 @@ scripts/sync_drive.py         增量抓取及原檔驗證
 scripts/portfolio.py          Excel 格式解析
 scripts/import_price_cache.py 原有股價 CSV 匯入
 scripts/prices.py             收盤價增量補抓
+scripts/index_prices.py       加權指數收盤增量快取
 scripts/build.py              靜態 JSON 產生
 site/                         網站
 tests/                        驗證測試

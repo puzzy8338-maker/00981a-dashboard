@@ -69,6 +69,12 @@ jobs:
           else
             python scripts/prices.py --max-requests 90 --seconds 300
           fi
+      - name: Update TAIEX cash index cache
+        id: index_prices
+        continue-on-error: true
+        env:
+          FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
+        run: python scripts/index_prices.py --max-requests 25 --seconds 180
       - name: Build static dashboard
         run: python scripts/build.py
       - name: Commit verified backup and website data
@@ -85,7 +91,7 @@ jobs:
         with:
           path: site
       - name: Report partial update
-        if: steps.sync.outcome == 'failure' || steps.prices.outcome == 'failure'
+        if: steps.sync.outcome == 'failure' || steps.prices.outcome == 'failure' || steps.index_prices.outcome == 'failure'
         run: echo "::warning::A source update failed; last valid backup retained. Check dashboard data status and logs."
   deploy:
     needs: update

@@ -29,8 +29,8 @@
 <section id="analysis" class="page" hidden>
   <section class="panel controls"><div><h2>歷史趨勢</h2><p class="muted">圖表可縮放、拖曳、懸停查看精確數值及點擊圖例切換曲線。</p></div><div class="actions">
   <label>開始日期<select id="fromDate"></select></label><label>結束日期<select id="toDate"></select></label><div class="segment compact" id="ranges"><button data-range="30">30 日</button><button data-range="90">90 日</button><button data-range="180">180 日</button><button data-range="all">全部</button></div><button class="primary" id="exportRange">下載區間 Excel</button></div></section>
-  <section class="panel"><h2>淨值、市價與調整後現金權重</h2><div class="chart" id="navChart"></div><p class="muted">調整後現金權重＝（現金金額－期貨名目本金）÷ 淨資產 × 100%；可為負值。</p></section>
-  <div class="columns"><section class="panel"><h2>流通在外單位數變化</h2><div class="chart small" id="unitsChart"></div></section><section class="panel"><h2>台指期貨口數</h2><div class="chart small" id="txChart"></div></section></div>
+  <section class="panel"><h2>淨值、市價與調整後現金權重</h2><div class="chart combined" id="navChart"></div><p class="muted">股票權重為原始 XLSX「股票」權重；流通在外單位數變化與上方走勢共用日期軸。調整後現金權重＝（現金金額－期貨名目本金）÷ 淨資產 × 100%；可為負值。</p></section>
+  <section class="panel"><h2>台指期貨口數與加權指數</h2><div class="chart" id="txChart"></div><p class="muted" id="indexNote"></p></section>
   <section class="panel"><div class="sectionhead"><div><h2>持股權重走勢</h2><p class="muted">依期末權重排序，預設前 10 檔，歷史其他持股可自行勾選。</p></div><label class="inline"><input id="minShares" type="checkbox" checked> 僅股數 &gt; 10,000</label></div>
     <div class="actions left"><button id="top10">期末前 10</button><button id="allStocks">全選</button><button id="clearStocks">全不選</button><input id="weightSearch" type="search" placeholder="搜尋股票" aria-label="搜尋權重股票"></div>
     <div id="stockChecks" class="checks"></div><div class="chart" id="weightsChart"></div></section>
