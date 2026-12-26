@@ -41,7 +41,7 @@ jobs:
       - name: Verify parser
         run: python -m unittest discover -s tests -v
       - name: Sync Drive originals (keep existing backups on error)
-        if: github.event_name != 'push'
+        if: github.event_name != 'push' || hashFiles('data/price_status.json') == ''
         id: sync
         continue-on-error: true
         env:
@@ -54,7 +54,7 @@ jobs:
       - name: Index workbooks
         run: python scripts/build.py --index-only
       - name: Update cached closing prices
-        if: github.event_name != 'push'
+        if: github.event_name != 'push' || hashFiles('data/price_status.json') == ''
         id: prices
         continue-on-error: true
         env:
@@ -62,7 +62,9 @@ jobs:
           BACKFILL: ${{ inputs.price_backfill }}
           EVENT: ${{ github.event_name }}
         run: |
-          if [ "$BACKFILL" = "true" ] || [ "$EVENT" = "push" ]; then
+          if [ "$EVENT" = "push" ]; then
+            python scripts/prices.py --max-requests 180 --seconds 300
+          elif [ "$BACKFILL" = "true" ]; then
             python scripts/prices.py --max-requests 240 --seconds 650
           else
             python scripts/prices.py --max-requests 90 --seconds 300
