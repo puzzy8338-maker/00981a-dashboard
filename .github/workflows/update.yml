@@ -5,7 +5,11 @@ name: Update 00981A dashboard
   workflow_dispatch:
     inputs:
       refresh_recent:
-        description: Re-download portfolio originals from the last 7 days
+        description: Re-export the latest official portfolio to check same-day revisions
+        type: boolean
+        default: false
+      sync_drive_history:
+        description: Optional recovery of missing historical Google Drive originals
         type: boolean
         default: false
       price_backfill:
@@ -40,21 +44,32 @@ jobs:
         run: python scripts/bootstrap.py
       - name: Verify parser
         run: python -m unittest discover -s tests -v
-      - name: Sync Drive originals (keep existing backups on error)
-        if: github.event_name != 'push' || hashFiles('data/price_status.json') == ''
+      - name: Optional Google Drive historical recovery
+        if: github.event_name == 'workflow_dispatch' && inputs.sync_drive_history == true
         id: sync
         continue-on-error: true
         env:
           GOOGLE_DRIVE_API_KEY: ${{ secrets.GOOGLE_DRIVE_API_KEY }}
+          REFRESH: "false"
+        run: python scripts/sync_drive.py
+      - name: Prepare browser for official XLSX export
+        run: |
+          if ! command -v google-chrome >/dev/null && ! command -v google-chrome-stable >/dev/null; then
+            python -m playwright install --with-deps chromium
+          fi
+      - name: Download official 00981A portfolio XLSX
+        id: official
+        continue-on-error: true
+        env:
           REFRESH: ${{ inputs.refresh_recent }}
+          EVENT: ${{ github.event_name }}
         run: |
           args=()
-          if [ "$REFRESH" = "true" ]; then args+=(--refresh-recent); fi
-          python scripts/sync_drive.py "${args[@]}"
+          if [ "$REFRESH" = "true" ] || [ "$EVENT" = "push" ]; then args+=(--refresh); fi
+          python -u scripts/sync_official.py "${args[@]}"
       - name: Index workbooks
         run: python scripts/build.py --index-only
       - name: Update cached closing prices
-        if: github.event_name != 'push' || hashFiles('data/price_status.json') == ''
         id: prices
         continue-on-error: true
         env:
@@ -91,7 +106,7 @@ jobs:
         with:
           path: site
       - name: Report partial update
-        if: steps.sync.outcome == 'failure' || steps.prices.outcome == 'failure' || steps.index_prices.outcome == 'failure'
+        if: steps.official.outcome == 'failure' || steps.sync.outcome == 'failure' || steps.prices.outcome == 'failure' || steps.index_prices.outcome == 'failure'
         run: echo "::warning::A source update failed; last valid backup retained. Check dashboard data status and logs."
   deploy:
     needs: update

@@ -38,11 +38,13 @@ def build(index_only=False):
     status=read_json(DATA/"sync_status.json",{})
     expected={f.get("archive_name",f["name"]) for f in read_json(DATA/"drive_manifest.json",[])}
     archived={f.name for f in ARCHIVE.glob("*.xlsx")}
+    official=read_json(DATA/"official_status.json",{})
+    expected.update(f for f in archived if f not in expected)  # includes official originals
     # Status is transparent about unverified exchange days: only archived and manifest dates are asserted.
     metadata={"generated_at":now().isoformat(timespec="seconds"),"archive_count":len(archived),
               "expected_count":len(expected),"missing_files":sorted(expected-archived),
               "latest_date":days[-1]["date"],"earliest_date":days[0]["date"],"trading_dates":len(days),
-              "rejected":rejected,"duplicates":duplicates,"sync":status,
+              "rejected":rejected,"duplicates":duplicates,"sync":status,"official":official,
               "price_coverage":{"required":total,"missing":miss,"checked_at":price_status.get("checked_at"),
                                 "latest_quote_date":max((d for cp in prices.values() for d in cp),default=None)},
               "index_coverage":{"required":len(announcement_dates),"missing":len(index_missing),

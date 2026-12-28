@@ -28,10 +28,10 @@
 ## 自動更新
 
 - 台灣週一至週五 16:50 = UTC 08:50，cron `50 8 * * 1-5`。
-- GitHub 排程可能延遲；節假日沒有新公告就保留資料，不憑空新增交易日。若當日 16:50 尚未上傳，下次更新會補抓。
+- GitHub 排程可能延遲；節假日沒有新公告就保留資料，不憑空新增交易日。若當日 16:50 官網尚未公告，下次更新或手動 Run workflow 再直接檢查。
 - 內建完整 Drive 歷史清單及已備份 Excel（2025/10/17–2026/12/24）。共 295 份檔案、289 個公告日，包含 6 個同日副本。
 - 初始股價資料亦來自原 Colab 的 Google Drive 快取：87 份較完整的個股歷史區間 CSV ＋ 245 份日價 CSV，整合為 21,289 筆不重複收盤價（2025/10/17–2026/10/21）。早期重疊的區間快取未重複打包。所需持股及相鄰日比較價格已涵蓋 12,304 / 14,996 筆（82.05%）；2026/10/21 後等缺價區間待 Actions 下載。
-- 每次更新合併 **新 Drive 清單＋已備份 manifest**，只下載缺少或無法解析的原檔，不重新下載全部歷史。若手動勾選 refresh_recent，會複驗最近 7 個日曆日的原檔。
+- 每次更新直接開啟 [統一投信 00981A 官網](https://www.ezmoney.com.tw/ETF/Fund/Info?fundCode=49YTW)，選取基金投資組合與「匯出XLSX檔」，以公告日期及工作簿內日期驗證後備份至 GitHub。已存在的當日有效檔不重複下載；手動勾選 refresh_recent 可複驗同日修訂。Google Drive 僅供選擇性歷史回補（手動勾選 sync_drive_history），並非日常更新資料來源。
 - 同日不同版本原檔全保留；網站優先採無 `(n)` 的檔名。下載先驗證 XLSX 內容和日期，再以原子替換寫入；失敗不會覆蓋原有有效檔。
 - 若 Google 公開資料夾 HTML 改版或截斷，舊 manifest 仍可正常保留；推薦設定下方 Google Drive API key（可用分頁完整列出）。公開 HTML listing 可能被 Google 限流或回傳不完整，網站狀態頁會顯示最近成功檢查時間。
 
@@ -42,7 +42,7 @@ Repo → Settings → Secrets and variables → Actions → New repository secre
 - `GOOGLE_DRIVE_API_KEY`：Google Cloud 啟用 Drive API 後建立的 API key，用於列出公開資料夾，讓清單更新不依賴 HTML 改版。請限制 key 僅用於 Google Drive API。
 - `FINMIND_TOKEN`：FinMind API 免費 token（非必須），建議初次補歷史資料時設定。Token 只由 Actions 使用，**不放進 GitHub Pages、程式碼或 JSON**。
 
-未設定 Drive API key 時使用原 Colab 的公開資料夾方式與 gdown 備援。未設定 FinMind token 時仍嘗試公開 API，並使用 TWSE/TPEX 市場每日收盤資料與 Yahoo Finance 未還原收盤價備援。所有收盤價依日期和代碼保存、缺值留空。第一次可手動多執行數次 price_backfill；日常有請求與時間上限，不會無限重跑。只有資料缺漏才補抓；已存在價格快取不需要逐日重下。
+選擇性 Drive 歷史回補未設定 Drive API key 時使用公開資料夾與 gdown 備援；不影響每日官網下載。未設定 FinMind token 時仍嘗試公開 API，並使用 TWSE/TPEX 市場每日收盤資料與 Yahoo Finance 未還原收盤價備援。所有收盤價依日期和代碼保存、缺值留空。第一次可手動多執行數次 price_backfill；日常有請求與時間上限，不會無限重跑。只有資料缺漏才補抓；已存在價格快取不需要逐日重下。
 
 ## 網頁功能
 
