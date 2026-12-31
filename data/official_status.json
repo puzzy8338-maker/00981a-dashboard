@@ -1,10 +1,10 @@
 {
-  "checked_at": "2026-12-30T17:36:47+08:00",
+  "checked_at": "2026-12-31T16:44:01+08:00",
   "source_url": "https://www.ezmoney.com.tw/ETF/Fund/Info?fundCode=49YTW",
-  "official_date": "2026-12-30",
-  "result": "already_archived",
-  "downloaded": 0,
+  "official_date": "2026-12-31",
+  "result": "downloaded",
+  "downloaded": 1,
   "issues": [],
-  "file": "ETF_Investment_Portfolio_20261230.xlsx",
-  "latest_archive_date": "2026-12-30"
+  "file": "ETF_Investment_Portfolio_20261231.xlsx",
+  "latest_archive_date": "2026-12-31"
 }
